@@ -1,10 +1,13 @@
 package runtime
 
 import (
+	"bytes"
 	"context"
 	"errors"
+	"log/slog"
 	"net"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 )
@@ -16,6 +19,10 @@ func TestShutdown(t *testing.T) {
 			name = "deadline"
 		}
 		t.Run(name, func(t *testing.T) {
+			var logs bytes.Buffer
+			previous := slog.Default()
+			t.Cleanup(func() { slog.SetDefault(previous) })
+			slog.SetDefault(slog.New(slog.NewTextHandler(&logs, &slog.HandlerOptions{Level: slog.LevelDebug})))
 			l, err := net.Listen("tcp", "127.0.0.1:0")
 			if err != nil {
 				t.Fatal(err)
@@ -64,6 +71,11 @@ func TestShutdown(t *testing.T) {
 			}
 			if !force && (err != nil || status != 204) {
 				t.Fatalf("Shutdown: %v; status %d", err, status)
+			}
+			if !strings.Contains(logs.String(), "Graceful shutdown started") ||
+				strings.Contains(logs.String(), "HTTP server drained") == force ||
+				strings.Contains(logs.String(), "forcing HTTP connections closed") != force {
+				t.Fatalf("Unexpected shutdown logs: %s", logs.String())
 			}
 		})
 	}
