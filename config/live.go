@@ -53,7 +53,7 @@ func (l *Live) watch(ctx context.Context, w *fsnotify.Watcher, path string) {
 			if !ok {
 				return
 			}
-			slog.Error("configuration watcher failed", "error", err)
+			slog.Error("Configuration watcher failed", "error", err)
 		case event, ok := <-w.Events:
 			if !ok {
 				return
@@ -65,12 +65,12 @@ func (l *Live) watch(ctx context.Context, w *fsnotify.Watcher, path string) {
 			changes = nil
 			next, err := Load(path)
 			if err != nil {
-				slog.Error("configuration rejected; keeping previous settings", "error", err)
+				slog.Error("Configuration rejected; keeping previous settings", "error", err)
 				continue
 			}
 			old := l.Current()
 			if next.DatabaseURL != old.DatabaseURL || next.HTTP.Addr != old.HTTP.Addr {
-				slog.Warn("database or HTTP address changed; restart required")
+				slog.Warn("Database or HTTP address changed; restart required")
 				next.DatabaseURL = old.DatabaseURL
 				next.HTTP.Addr = old.HTTP.Addr
 			}

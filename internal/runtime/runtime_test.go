@@ -51,7 +51,7 @@ func TestShutdown(t *testing.T) {
 			select {
 			case <-started:
 			case <-ctx.Done():
-				t.Fatal("handler did not start")
+				t.Fatal("Handler did not start")
 			}
 			cancel()
 			if !force {
@@ -60,10 +60,10 @@ func TestShutdown(t *testing.T) {
 			err = <-done
 			status := <-response
 			if force && !errors.Is(err, context.DeadlineExceeded) {
-				t.Fatalf("expected deadline, got %v", err)
+				t.Fatalf("Expected deadline, got %v", err)
 			}
 			if !force && (err != nil || status != 204) {
-				t.Fatalf("shutdown: %v; status %d", err, status)
+				t.Fatalf("Shutdown: %v; status %d", err, status)
 			}
 		})
 	}
@@ -76,6 +76,6 @@ func TestListenerFailure(t *testing.T) {
 	}
 	l.Close()
 	if err := serve(t.Context(), l, http.NotFoundHandler(), time.Second); !errors.Is(err, net.ErrClosed) {
-		t.Fatalf("unexpected serve error: %v", err)
+		t.Fatalf("Unexpected serve error: %v", err)
 	}
 }

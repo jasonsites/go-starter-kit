@@ -15,7 +15,7 @@ func main() {
 	err := runtime.Run(ctx, "config/config.toml")
 	stop()
 	if err != nil {
-		slog.Error("server stopped", "error", err)
+		slog.Error("Server stopped", "error", err)
 		os.Exit(1)
 	}
 }

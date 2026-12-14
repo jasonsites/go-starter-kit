@@ -41,10 +41,10 @@ func TestLiveSettings(t *testing.T) {
 		select {
 		case line := <-events:
 			if !strings.Contains(line, message) {
-				t.Fatalf("wanted %q, got %s", message, line)
+				t.Fatalf("Wanted %q, got %s", message, line)
 			}
 		case <-time.After(5 * time.Second):
-			t.Fatalf("missing %s", message)
+			t.Fatalf("Missing %s", message)
 		}
 	}
 	save(`databaseURL="postgres://ignored/file"`)
@@ -54,7 +54,7 @@ func TestLiveSettings(t *testing.T) {
 	}
 	initial := live.Current()
 	if initial.DatabaseURL != os.Getenv("DATABASE_URL") {
-		t.Fatal("environment did not override file")
+		t.Fatal("Environment did not override file")
 	}
 	var buf bytes.Buffer
 	log := logger.New(&buf, func() config.Logger { return live.Current().Logger }).With("test", true)
@@ -72,7 +72,7 @@ http.router.paging.defaultLimit=1`)
 	expect("configuration reloaded")
 	current := live.Current()
 	if current.HTTP.Addr != initial.HTTP.Addr || current.HTTP.Router.Paging.DefaultLimit != 1 {
-		t.Fatal("incorrect live settings")
+		t.Fatal("Incorrect live settings")
 	}
 	buf.Reset()
 	log.Debug("visible")
@@ -81,14 +81,14 @@ http.router.paging.defaultLimit=1`)
 	}
 	for _, bad := range []string{`logger.level="invalid"`, `logger.level=`, `http.router.paging.defaultLimit=101`} {
 		save(bad)
-		expect("configuration rejected")
+		expect("Configuration rejected")
 		if live.Current() != current {
-			t.Fatal("invalid edit replaced valid settings")
+			t.Fatal("Invalid edit replaced valid settings")
 		}
 	}
 	save(`logger.level="warn"`)
 	expect("configuration reloaded")
 	if live.Current().Logger.Level != "warn" {
-		t.Fatal("did not recover after invalid change")
+		t.Fatal("Did not recover after invalid change")
 	}
 }
