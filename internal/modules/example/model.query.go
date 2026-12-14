@@ -1,7 +1,7 @@
 package example
 
 import (
-	q "github.com/jasonsites/gosk/internal/modules/common/models/query"
+	q "github.com/jasonsites/go-starter-kit/internal/modules/common/models/query"
 )
 
 type ExampleQueryData q.QueryData[SortEntry]

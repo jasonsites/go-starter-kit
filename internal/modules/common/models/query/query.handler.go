@@ -5,7 +5,7 @@ import (
 	"strings"
 
 	"github.com/gorilla/schema"
-	"github.com/jasonsites/gosk/internal/app"
+	"github.com/jasonsites/go-starter-kit/internal/app"
 )
 
 // QueryData composes all query parameters into a single struct for use across the app

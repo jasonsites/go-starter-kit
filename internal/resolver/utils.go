@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/jasonsites/gosk/config"
-	"github.com/jasonsites/gosk/internal/logger"
+	"github.com/jasonsites/go-starter-kit/config"
+	"github.com/jasonsites/go-starter-kit/internal/logger"
 )
 
 func logLevel(l string) slog.Leveler {

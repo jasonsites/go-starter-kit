@@ -7,10 +7,10 @@ tmp_dir = "out/tmp"
 
 [build]
 # binary file path yielded from `cmd`
-bin = "out/tmp/domain"
+bin = "out/tmp/go-starter-kit"
 
 # plain shell command
-cmd = "go build -mod readonly -o out/tmp/domain ./cmd/httpserver"
+cmd = "go build -mod readonly -o out/tmp/go-starter-kit ./cmd/httpserver"
 
 # rebuild delay (ms)
 delay = 1000

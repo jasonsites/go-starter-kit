@@ -8,7 +8,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/jasonsites/gosk/internal/resolver"
+	"github.com/jasonsites/go-starter-kit/internal/resolver"
 	"golang.org/x/sync/errgroup"
 )
 

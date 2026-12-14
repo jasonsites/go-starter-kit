@@ -6,10 +6,10 @@ import (
 	"os"
 
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/jasonsites/gosk/config"
-	app "github.com/jasonsites/gosk/internal/app"
-	"github.com/jasonsites/gosk/internal/http/httpserver"
-	"github.com/jasonsites/gosk/internal/logger"
+	"github.com/jasonsites/go-starter-kit/config"
+	app "github.com/jasonsites/go-starter-kit/internal/app"
+	"github.com/jasonsites/go-starter-kit/internal/http/httpserver"
+	"github.com/jasonsites/go-starter-kit/internal/logger"
 )
 
 // Config provides a singleton config.Configuration instance

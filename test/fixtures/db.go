@@ -6,8 +6,8 @@ import (
 
 	fake "github.com/brianvoe/gofakeit/v6"
 	"github.com/google/uuid"
-	repo "github.com/jasonsites/gosk/internal/modules/common/repository"
-	"github.com/jasonsites/gosk/internal/modules/example"
+	repo "github.com/jasonsites/go-starter-kit/internal/modules/common/repository"
+	"github.com/jasonsites/go-starter-kit/internal/modules/example"
 )
 
 func ExampleEntityRecord(input *example.ExampleEntity, id *uuid.UUID) *example.ExampleEntity {

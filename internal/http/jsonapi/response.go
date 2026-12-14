@@ -2,7 +2,7 @@ package jsonapi
 
 import (
 	"github.com/google/uuid"
-	query "github.com/jasonsites/gosk/internal/modules/common/models/query"
+	query "github.com/jasonsites/go-starter-kit/internal/modules/common/models/query"
 )
 
 // Response

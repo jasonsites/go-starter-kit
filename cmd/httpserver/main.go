@@ -1,7 +1,7 @@
 package main
 
 import (
-	"github.com/jasonsites/gosk/internal/runtime"
+	"github.com/jasonsites/go-starter-kit/internal/runtime"
 )
 
 func main() {

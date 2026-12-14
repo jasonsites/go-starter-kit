@@ -1,4 +1,4 @@
-# gosk
+# go-starter-kit
 Go Starter Kit for Modular Backend Applications
 
 ## Documentation
@@ -8,8 +8,8 @@ Go Starter Kit for Modular Backend Applications
 ## Installation
 Clone the repository
 ```sh
-$ git clone git@github.com:jasonsites/gosk.git
-$ cd gosk
+$ git clone git@github.com:jasonsites/go-starter-kit.git
+$ cd go-starter-kit
 ```
 
 ## Development
@@ -68,7 +68,7 @@ $ docker compose run --rm api just coverage
 ## Building
 **Compile server binary**
 ```sh
-$ go build -mod vendor -o out/bin/domain ./cmd/httpserver
+$ go build -mod vendor -o out/bin/go-starter-kit ./cmd/httpserver
 ```
 
 ## License

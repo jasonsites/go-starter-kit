@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/jasonsites/gosk/internal/resolver"
+	"github.com/jasonsites/go-starter-kit/internal/resolver"
 )
 
 // Cleanup deletes all rows on all database tables

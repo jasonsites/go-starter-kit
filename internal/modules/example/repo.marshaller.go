@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"time"
 
-	query "github.com/jasonsites/gosk/internal/modules/common/models/query"
-	repo "github.com/jasonsites/gosk/internal/modules/common/repository"
+	query "github.com/jasonsites/go-starter-kit/internal/modules/common/models/query"
+	repo "github.com/jasonsites/go-starter-kit/internal/modules/common/repository"
 )
 
 func MarshalEntityModel(em *ExampleEntityModel) *ModelContainer {

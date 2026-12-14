@@ -6,8 +6,8 @@ import (
 	"net/http"
 
 	"github.com/invopop/validation"
-	cerror "github.com/jasonsites/gosk/internal/cerror"
-	"github.com/jasonsites/gosk/internal/http/jsonapi"
+	cerror "github.com/jasonsites/go-starter-kit/internal/cerror"
+	"github.com/jasonsites/go-starter-kit/internal/http/jsonapi"
 )
 
 // HTTPStatusMap maps custom error types to relevant HTTP status codes

@@ -5,7 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	utils "github.com/jasonsites/gosk/test/testutils"
+	utils "github.com/jasonsites/go-starter-kit/test/testutils"
 )
 
 type ListSetup struct {

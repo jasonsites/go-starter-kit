@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	repo "github.com/jasonsites/gosk/internal/modules/common/repository"
+	repo "github.com/jasonsites/go-starter-kit/internal/modules/common/repository"
 )
 
 // ExampleEntity defines an Example database entity
