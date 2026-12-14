@@ -18,4 +18,5 @@ func main() {
 		slog.Error("Server stopped", "error", err)
 		os.Exit(1)
 	}
+	slog.Info("Shutdown complete")
 }

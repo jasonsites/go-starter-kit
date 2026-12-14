@@ -34,7 +34,10 @@ func Run(ctx context.Context, path string) error {
 	if err != nil {
 		return errors.New("Invalid database connection settings")
 	}
-	defer db.Close()
+	defer func() {
+		db.Close()
+		slog.Debug("PostgreSQL connection pool closed")
+	}()
 	startup, cancel := context.WithTimeout(ctx, 10*time.Second)
 	err = db.Ping(startup)
 	cancel()
@@ -64,12 +67,16 @@ func serve(ctx context.Context, listener net.Listener, handler http.Handler, gra
 	select {
 	case serveErr = <-done:
 	case <-ctx.Done():
+		slog.Info("Graceful shutdown started", "reason", context.Cause(ctx), "grace_period", grace.String())
 	}
 	shutdown, cancel := context.WithTimeout(context.Background(), grace)
 	defer cancel()
 	err := server.Shutdown(shutdown)
 	if err != nil {
+		slog.Warn("Graceful shutdown failed; forcing HTTP connections closed", "error", err)
 		err = errors.Join(err, server.Close())
+	} else {
+		slog.Debug("HTTP server drained")
 	}
 	if serveErr == nil {
 		serveErr = <-done
