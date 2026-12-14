@@ -27,7 +27,7 @@ func TestConcurrentIdentity(t *testing.T) {
 	group.Wait()
 	lines := strings.Split(strings.TrimSpace(out.String()), "\n")
 	if len(lines) != 50 {
-		t.Fatalf("got %d records", len(lines))
+		t.Fatalf("Got %d records", len(lines))
 	}
 	for _, line := range lines {
 		var record map[string]string

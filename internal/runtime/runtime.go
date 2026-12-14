@@ -27,14 +27,14 @@ func Run(ctx context.Context, path string) error {
 	settings := live.Current()
 	db, err := pgxpool.New(ctx, settings.DatabaseURL)
 	if err != nil {
-		return errors.New("invalid database connection settings")
+		return errors.New("Invalid database connection settings")
 	}
 	defer db.Close()
 	startup, cancel := context.WithTimeout(ctx, 10*time.Second)
 	err = db.Ping(startup)
 	cancel()
 	if err != nil {
-		return errors.New("cannot connect to PostgreSQL")
+		return errors.New("Cannot connect to PostgreSQL")
 	}
 	handler := app.NewHandler(app.Dependencies{
 		DB: db, NewID: uuid.NewV7,

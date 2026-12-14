@@ -54,22 +54,22 @@ func Load(path string) (Settings, error) {
 		}
 	}
 	if err := v.ReadInConfig(); err != nil {
-		return s, errors.New("cannot read configuration file: " + path)
+		return s, errors.New("Cannot read configuration file: " + path)
 	}
 	if err := v.UnmarshalExact(&s); err != nil {
-		return s, errors.New("unknown or invalid configuration field")
+		return s, errors.New("Unknown or invalid configuration field")
 	}
 	if err := validate.Struct(s); err != nil {
-		return s, fmt.Errorf("invalid settings: %w", err)
+		return s, fmt.Errorf("Invalid settings: %w", err)
 	}
 	_, port, err := net.SplitHostPort(s.HTTP.Addr)
 	n, portErr := strconv.ParseUint(port, 10, 16)
 	if err != nil || portErr != nil || n == 0 {
-		return s, errors.New("invalid HTTP address")
+		return s, errors.New("Invalid HTTP address")
 	}
 	u, err := url.Parse(s.DatabaseURL)
 	if err != nil || (u.Scheme != "postgres" && u.Scheme != "postgresql") || u.Hostname() == "" {
-		return s, errors.New("set DATABASE_URL to a PostgreSQL connection URL")
+		return s, errors.New("Set DATABASE_URL to a PostgreSQL connection URL")
 	}
 	return s, nil
 }

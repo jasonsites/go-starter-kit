@@ -26,12 +26,12 @@ func database(t *testing.T) pgx.Tx {
 	t.Helper()
 	dsn := os.Getenv("TEST_DATABASE_URL")
 	if dsn == "" {
-		t.Skip("set TEST_DATABASE_URL or run docker compose run --build --rm test")
+		t.Skip("Set TEST_DATABASE_URL or run docker compose run --build --rm test")
 	}
 	ctx := t.Context()
 	cfg, err := pgx.ParseConfig(dsn)
 	if err != nil || cfg.Database != "starter_test" {
-		t.Fatal("expected a dedicated starter_test database")
+		t.Fatal("Expected a dedicated starter_test database")
 	}
 	conn, err := pgx.ConnectConfig(ctx, cfg)
 	if err != nil {
@@ -90,18 +90,18 @@ func TestTaskLifecycle(t *testing.T) {
 	w := request(t, h, "POST", "/tasks", `{"title":"  Ship it  "}`, 201)
 	path := "/tasks/" + id.String()
 	if calls != 1 || w.Header().Get("Location") != path {
-		t.Fatalf("unexpected generator calls or location: %d, %s", calls, w.Header())
+		t.Fatalf("Unexpected generator calls or location: %d, %s", calls, w.Header())
 	}
 	w = request(t, h, "GET", path, "", 200)
 	var record task.Task
 	if err := json.Unmarshal(w.Body.Bytes(), &record); err != nil || record.ID != id || record.Title != "Ship it" || record.Completed {
-		t.Fatalf("read: %s", w.Body)
+		t.Fatalf("Read: %s", w.Body)
 	}
 	request(t, h, "PUT", path, `{"title":"Shipped","completed":true}`, 200)
 	w = request(t, h, "GET", "/tasks", "", 200)
 	var list []task.Task
 	if err := json.Unmarshal(w.Body.Bytes(), &list); err != nil || len(list) != 1 || list[0].Title != "Shipped" || !list[0].Completed {
-		t.Fatalf("list: %s", w.Body)
+		t.Fatalf("List: %s", w.Body)
 	}
 	request(t, h, "DELETE", path, "", 204)
 	request(t, h, "GET", path, "", 404)
@@ -176,14 +176,14 @@ func TestHTTPIdentity(t *testing.T) {
 			h.ServeHTTP(w, r)
 			trace := w.Header().Get("X-Trace-ID")
 			if _, ok := ids.LoadOrStore(trace, id); ok || trace == "" {
-				t.Error("missing or repeated trace")
+				t.Error("Missing or repeated trace")
 			}
 		})
 	}
 	group.Wait()
 	lines := bytes.Split(bytes.TrimSpace(out.Bytes()), []byte("\n"))
 	if len(lines) != 32 {
-		t.Fatalf("got %d log lines", len(lines))
+		t.Fatalf("Got %d log lines", len(lines))
 	}
 	for _, line := range lines {
 		var event map[string]any
@@ -192,7 +192,7 @@ func TestHTTPIdentity(t *testing.T) {
 		}
 		id, ok := ids.LoadAndDelete(event["trace_id"])
 		if !ok || id.(requestctx.Identity).TenantID != event["tenant_id"] || id.(requestctx.Identity).UserID != event["user_id"] {
-			t.Fatalf("unexpected context %s", line)
+			t.Fatalf("Unexpected context %s", line)
 		}
 	}
 }
