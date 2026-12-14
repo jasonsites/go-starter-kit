@@ -37,11 +37,11 @@ func (c *Controller) Register(r chi.Router) {
 	r.Delete("/tasks/{id}", c.delete)
 }
 
-func write(w http.ResponseWriter, status int, value any) {
+func write(w http.ResponseWriter, r *http.Request, status int, value any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	if err := json.NewEncoder(w).Encode(value); err != nil {
-		slog.Error("write response", "error", err)
+		slog.ErrorContext(r.Context(), "write response", "error", err)
 	}
 }
 
@@ -53,16 +53,16 @@ type problem struct {
 func respond(w http.ResponseWriter, r *http.Request, status int, value any, err error) {
 	switch {
 	case errors.Is(err, ErrNotFound):
-		write(w, http.StatusNotFound, problem{Error: ErrNotFound.Error()})
+		write(w, r, http.StatusNotFound, problem{Error: ErrNotFound.Error()})
 	case errors.Is(err, ErrTitle):
-		write(w, http.StatusBadRequest, problem{Error: ErrTitle.Error(), Pointer: "/title"})
+		write(w, r, http.StatusBadRequest, problem{Error: ErrTitle.Error(), Pointer: "/title"})
 	case err != nil:
 		slog.ErrorContext(r.Context(), "task operation failed", "error", err)
-		write(w, http.StatusInternalServerError, problem{Error: "internal server error"})
+		write(w, r, http.StatusInternalServerError, problem{Error: "internal server error"})
 	case status == http.StatusNoContent:
 		w.WriteHeader(status)
 	default:
-		write(w, status, value)
+		write(w, r, status, value)
 	}
 }
 
@@ -70,8 +70,13 @@ func input(w http.ResponseWriter, r *http.Request) (Input, bool) {
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20))
 	dec.DisallowUnknownFields()
 	var in Input
-	if dec.Decode(&in) != nil || dec.Decode(new(any)) != io.EOF {
-		write(w, http.StatusBadRequest, problem{Error: "expected a single task object"})
+	if err := dec.Decode(&in); err != nil || dec.Decode(new(any)) != io.EOF {
+		p := problem{Error: "expected a single task object"}
+		var field *json.UnmarshalTypeError
+		if errors.As(err, &field) && field.Field != "" {
+			p = problem{Error: "invalid field type", Pointer: "/" + field.Field}
+		}
+		write(w, r, http.StatusBadRequest, p)
 		return Input{}, false
 	}
 	return in, true
@@ -80,7 +85,7 @@ func input(w http.ResponseWriter, r *http.Request) (Input, bool) {
 func taskID(w http.ResponseWriter, r *http.Request) (uuid.UUID, bool) {
 	id, err := uuid.Parse(chi.URLParam(r, "id"))
 	if err != nil {
-		write(w, http.StatusBadRequest, problem{Error: "invalid task ID"})
+		write(w, r, http.StatusBadRequest, problem{Error: "invalid task ID"})
 	}
 	return id, err == nil
 }
@@ -130,7 +135,7 @@ func (c *Controller) delete(w http.ResponseWriter, r *http.Request) {
 func (c *Controller) list(w http.ResponseWriter, r *http.Request) {
 	opts, err := parseList(r.URL.RawQuery, c.defaultLimit())
 	if err != nil {
-		write(w, http.StatusBadRequest, problem{Error: err.Error()})
+		write(w, r, http.StatusBadRequest, problem{Error: err.Error()})
 		return
 	}
 	items, err := c.service.List(r.Context(), opts)

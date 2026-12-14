@@ -1,17 +1,24 @@
 package app_test
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/jasonsites/go-starter-kit/config"
 	"github.com/jasonsites/go-starter-kit/internal/app"
+	"github.com/jasonsites/go-starter-kit/internal/logger"
+	"github.com/jasonsites/go-starter-kit/internal/requestctx"
 	"github.com/jasonsites/go-starter-kit/internal/task"
 )
 
@@ -133,6 +140,12 @@ func TestTaskPaging(t *testing.T) {
 
 func TestBadRequests(t *testing.T) {
 	h := app.NewHandler(app.Dependencies{DefaultLimit: func() int { return 20 }})
+	for field, body := range map[string]string{"title": `{"title":123}`, "completed": `{"title":"valid","completed":"yes"}`} {
+		w := request(t, h, "POST", "/tasks", body, 400)
+		if !strings.Contains(w.Body.String(), `"pointer":"/`+field+`"`) {
+			t.Fatal(w.Body)
+		}
+	}
 	for _, body := range []string{`{"title":" "}`, `{}`, `{"title":"bad\u0000"}`} {
 		w := request(t, h, "POST", "/tasks", body, 400)
 		if !strings.Contains(w.Body.String(), `"pointer":"/title"`) {
@@ -141,5 +154,45 @@ func TestBadRequests(t *testing.T) {
 	}
 	for _, body := range []string{`{`, `{"unknown":true}`, `{} {}`} {
 		request(t, h, "POST", "/tasks", body, 400)
+	}
+}
+
+func TestHTTPIdentity(t *testing.T) {
+	var out bytes.Buffer
+	old := slog.Default()
+	t.Cleanup(func() { slog.SetDefault(old) })
+	slog.SetDefault(logger.New(&out, func() config.Logger { return config.Logger{Level: "info", Format: "json"} }))
+	h := app.NewHandler(app.Dependencies{})
+	var group sync.WaitGroup
+	var ids sync.Map
+	for i := range 32 {
+		group.Go(func() {
+			id := requestctx.Identity{UserID: fmt.Sprint(i), TenantID: fmt.Sprint(i % 3)}
+			ctx := requestctx.With(t.Context(), id)
+			r := httptest.NewRequestWithContext(ctx, "GET", "/health", nil)
+			r.Header.Set("X-Tenant-ID", "untrusted")
+			r.Header.Set("X-User-ID", "untrusted")
+			w := httptest.NewRecorder()
+			h.ServeHTTP(w, r)
+			trace := w.Header().Get("X-Trace-ID")
+			if _, ok := ids.LoadOrStore(trace, id); ok || trace == "" {
+				t.Error("missing or repeated trace")
+			}
+		})
+	}
+	group.Wait()
+	lines := bytes.Split(bytes.TrimSpace(out.Bytes()), []byte("\n"))
+	if len(lines) != 32 {
+		t.Fatalf("got %d log lines", len(lines))
+	}
+	for _, line := range lines {
+		var event map[string]any
+		if err := json.Unmarshal(line, &event); err != nil {
+			t.Fatal(err)
+		}
+		id, ok := ids.LoadAndDelete(event["trace_id"])
+		if !ok || id.(requestctx.Identity).TenantID != event["tenant_id"] || id.(requestctx.Identity).UserID != event["user_id"] {
+			t.Fatalf("unexpected context %s", line)
+		}
 	}
 }
