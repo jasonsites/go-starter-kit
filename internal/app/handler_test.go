@@ -102,3 +102,44 @@ func TestTaskLifecycle(t *testing.T) {
 	request(t, h, "PUT", path, `{"title":"Gone"}`, 404)
 	request(t, h, "GET", "/tasks/bad-id", "", 400)
 }
+
+func TestTaskPaging(t *testing.T) {
+	limit := 2
+	h := app.NewHandler(app.Dependencies{DB: database(t), NewID: uuid.NewV7, DefaultLimit: func() int { return limit }})
+	for _, body := range []string{`{"title":"B"}`, `{"title":"A"}`, `{"title":"Z","completed":true}`} {
+		request(t, h, "POST", "/tasks", body, 201)
+	}
+	check := func(query string, want string) {
+		t.Helper()
+		w := request(t, h, "GET", "/tasks?"+query, "", 200)
+		var items []task.Task
+		if err := json.Unmarshal(w.Body.Bytes(), &items); err != nil {
+			t.Fatal(err)
+		}
+		var got string
+		for _, item := range items {
+			got += item.Title
+		}
+		if got != want {
+			t.Fatalf("%s: want %s, got %s", query, want, got)
+		}
+	}
+	check("sort=completed,-title", "BA")
+	limit = 1
+	check("sort=completed,-title", "B")
+	check("sort=completed,-title&offset=1&limit=2", "AZ")
+	request(t, h, "GET", "/tasks?sort=title,bad", "", 400)
+}
+
+func TestBadRequests(t *testing.T) {
+	h := app.NewHandler(app.Dependencies{DefaultLimit: func() int { return 20 }})
+	for _, body := range []string{`{"title":" "}`, `{}`, `{"title":"bad\u0000"}`} {
+		w := request(t, h, "POST", "/tasks", body, 400)
+		if !strings.Contains(w.Body.String(), `"pointer":"/title"`) {
+			t.Fatal(w.Body)
+		}
+	}
+	for _, body := range []string{`{`, `{"unknown":true}`, `{} {}`} {
+		request(t, h, "POST", "/tasks", body, 400)
+	}
+}

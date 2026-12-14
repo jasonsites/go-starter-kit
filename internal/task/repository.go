@@ -3,6 +3,8 @@ package task
 import (
 	"context"
 	"errors"
+	"log/slog"
+	"strings"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -57,7 +59,21 @@ func (p *Postgres) Delete(ctx context.Context, id uuid.UUID) error {
 }
 
 func (p *Postgres) List(ctx context.Context, opts ListOptions) ([]Task, error) {
-	rows, err := p.db.Query(ctx, `SELECT `+columns+` FROM tasks ORDER BY created_at DESC,id LIMIT $1 OFFSET $2`, opts.Limit, opts.Offset)
+	order := make([]string, 0, len(opts.Sort)+1)
+	for _, s := range opts.Sort {
+		if !sortable(s.Name) {
+			return nil, errSort
+		}
+		field := pgx.Identifier{s.Name}.Sanitize()
+		if s.Desc {
+			field += " DESC"
+		}
+		order = append(order, field)
+	}
+	// Guarantee a stable order when page boundaries fall inside a tie.
+	order = append(order, "id")
+	slog.DebugContext(ctx, "listing tasks", "limit", opts.Limit, "offset", opts.Offset)
+	rows, err := p.db.Query(ctx, `SELECT `+columns+` FROM tasks ORDER BY `+strings.Join(order, ",")+` LIMIT $1 OFFSET $2`, opts.Limit, opts.Offset)
 	if err != nil {
 		return nil, err
 	}
