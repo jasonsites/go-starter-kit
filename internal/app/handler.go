@@ -9,24 +9,15 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/google/uuid"
 	"github.com/jasonsites/go-starter-kit/internal/requestctx"
-	"github.com/jasonsites/go-starter-kit/internal/task"
 )
 
-type Dependencies struct {
-	DB           task.DB
-	NewID        func() (uuid.UUID, error)
-	DefaultLimit func() int
-}
-
-func NewHandler(d Dependencies) http.Handler {
-	repo := task.NewRepository(d.DB)
-	service := task.NewService(repo, d.NewID)
-	controller := task.NewController(service, d.DefaultLimit)
-
+func (a *Application) Handler() http.Handler {
 	r := chi.NewRouter()
 	r.Use(requestLog, middleware.Recoverer)
 	r.Get("/health", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusNoContent) })
-	controller.Register(r)
+	for _, module := range a.modules {
+		module.Register(r)
+	}
 	return r
 }
 

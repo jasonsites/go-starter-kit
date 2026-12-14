@@ -44,10 +44,12 @@ func Run(ctx context.Context, path string) error {
 	if err != nil {
 		return errors.New("Cannot connect to PostgreSQL")
 	}
-	handler := app.NewHandler(app.Dependencies{
-		DB: db, NewID: uuid.NewV7,
+	application := app.New(app.Dependencies{
+		DB:           db,
+		NewID:        uuid.NewV7,
 		DefaultLimit: func() int { return live.Current().HTTP.Router.Paging.DefaultLimit },
 	})
+	handler := application.Handler()
 	listener, err := net.Listen("tcp", settings.HTTP.Addr)
 	if err != nil {
 		return err
