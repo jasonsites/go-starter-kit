@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"net"
 	"net/url"
-	"strings"
+	"strconv"
 
 	"github.com/go-playground/validator/v10"
 	"github.com/spf13/viper"
@@ -62,11 +62,13 @@ func Load(path string) (Settings, error) {
 	if err := validate.Struct(s); err != nil {
 		return s, fmt.Errorf("invalid settings: %w", err)
 	}
-	if _, _, err := net.SplitHostPort(s.HTTP.Addr); err != nil {
+	_, port, err := net.SplitHostPort(s.HTTP.Addr)
+	n, portErr := strconv.ParseUint(port, 10, 16)
+	if err != nil || portErr != nil || n == 0 {
 		return s, errors.New("invalid HTTP address")
 	}
 	u, err := url.Parse(s.DatabaseURL)
-	if err != nil || !strings.HasPrefix(s.DatabaseURL, "postgres") || (u.Scheme != "postgres" && u.Scheme != "postgresql") || u.Host == "" {
+	if err != nil || (u.Scheme != "postgres" && u.Scheme != "postgresql") || u.Hostname() == "" {
 		return s, errors.New("set DATABASE_URL to a PostgreSQL connection URL")
 	}
 	return s, nil
