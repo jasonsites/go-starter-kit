@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
@@ -18,8 +19,8 @@ import (
 	"github.com/jasonsites/go-starter-kit/config"
 	"github.com/jasonsites/go-starter-kit/internal/app"
 	"github.com/jasonsites/go-starter-kit/internal/logger"
+	"github.com/jasonsites/go-starter-kit/internal/modules/task"
 	"github.com/jasonsites/go-starter-kit/internal/requestctx"
-	"github.com/jasonsites/go-starter-kit/internal/task"
 )
 
 func database(t *testing.T) pgx.Tx {
@@ -55,12 +56,18 @@ func database(t *testing.T) pgx.Tx {
 	if _, err := tx.Exec(ctx, "CREATE SCHEMA "+schema+"; SET LOCAL search_path TO "+schema); err != nil {
 		t.Fatal(err)
 	}
-	sql, err := os.ReadFile("../../database/migrations/000001_tasks.up.sql")
-	if err != nil {
-		t.Fatal(err)
+	paths, err := filepath.Glob("../../database/migrations/*.up.sql")
+	if err != nil || len(paths) == 0 {
+		t.Fatalf("Cannot find migrations: %v", err)
 	}
-	if _, err := tx.Exec(ctx, string(sql)); err != nil {
-		t.Fatal(err)
+	for _, path := range paths {
+		sql, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := tx.Exec(ctx, string(sql)); err != nil {
+			t.Fatalf("%s: %v", path, err)
+		}
 	}
 	return tx
 }
@@ -77,14 +84,16 @@ func request(t *testing.T, h http.Handler, method, path, body string, want int) 
 	return w
 }
 
+// Use the production composition root, substituting only external dependencies.
+func testApp(t *testing.T, newID func() (uuid.UUID, error), limit func() int) http.Handler {
+	t.Helper()
+	return app.New(app.Dependencies{DB: database(t), NewID: newID, DefaultLimit: limit}).Handler()
+}
+
 func TestTaskLifecycle(t *testing.T) {
 	id := uuid.MustParse("018f1397-d594-71cf-b2e6-f4ba2736de77")
 	calls := 0
-	h := app.NewHandler(app.Dependencies{
-		DB:           database(t),
-		NewID:        func() (uuid.UUID, error) { calls++; return id, nil },
-		DefaultLimit: func() int { return 20 },
-	})
+	h := testApp(t, func() (uuid.UUID, error) { calls++; return id, nil }, func() int { return 20 })
 	request(t, h, "GET", "/health", "", 204)
 	request(t, h, "POST", "/tasks", `{"title":" "}`, 400)
 	w := request(t, h, "POST", "/tasks", `{"title":"  Ship it  "}`, 201)
@@ -112,7 +121,7 @@ func TestTaskLifecycle(t *testing.T) {
 
 func TestTaskPaging(t *testing.T) {
 	limit := 2
-	h := app.NewHandler(app.Dependencies{DB: database(t), NewID: uuid.NewV7, DefaultLimit: func() int { return limit }})
+	h := testApp(t, uuid.NewV7, func() int { return limit })
 	for _, body := range []string{`{"title":"B"}`, `{"title":"A"}`, `{"title":"Z","completed":true}`} {
 		request(t, h, "POST", "/tasks", body, 201)
 	}
@@ -139,7 +148,7 @@ func TestTaskPaging(t *testing.T) {
 }
 
 func TestBadRequests(t *testing.T) {
-	h := app.NewHandler(app.Dependencies{DefaultLimit: func() int { return 20 }})
+	h := app.New(app.Dependencies{DefaultLimit: func() int { return 20 }}).Handler()
 	for field, body := range map[string]string{"title": `{"title":123}`, "completed": `{"title":"valid","completed":"yes"}`} {
 		w := request(t, h, "POST", "/tasks", body, 400)
 		if !strings.Contains(w.Body.String(), `"pointer":"/`+field+`"`) {
@@ -162,7 +171,7 @@ func TestHTTPIdentity(t *testing.T) {
 	old := slog.Default()
 	t.Cleanup(func() { slog.SetDefault(old) })
 	slog.SetDefault(logger.New(&out, func() config.Logger { return config.Logger{Level: "info", Format: "json"} }))
-	h := app.NewHandler(app.Dependencies{})
+	h := app.New(app.Dependencies{}).Handler()
 	var group sync.WaitGroup
 	var ids sync.Map
 	for i := range 32 {
