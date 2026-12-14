@@ -1,3 +1,13 @@
+# Agents
+.agents/
+.claude/
+.opencode/
+.pi/
+
+# Artifacts
+.artifacts/
+.references/
+
 # Created by https://www.toptal.com/developers/gitignore/api/go,vim,node,linux,macos,intellij+all,visualstudiocode,redis
 # Edit at https://www.toptal.com/developers/gitignore?templates=go,vim,node,linux,macos,intellij+all,visualstudiocode,redis
 
