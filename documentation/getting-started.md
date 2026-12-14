@@ -1,77 +1,38 @@
-# Getting Started Guide
+# Getting started
 
-The following procedure is intended to help you quickly customize this starter kit for your unique application.
+Start with the [Docker quick start](../README.md#run-it). The example credentials are for local development only. Compose exposes the API on loopback and does not publish database ports. Set `API_PORT` to change the host port, or `COMPOSE_PROJECT_NAME` to run a second copy with isolated storage.
 
-## Verify Working App
-1. Clone the starter kit.
-2. Delete the local `.git` directory.
-3. Ensure you can successfully run the app for local development and test coverage. See the [Development](../README.md#development) section of the [README](../README.md) for further instructions.
+## Configuration
 
-### Ports
-4. Choose a unique service port for the HTTP server to avoid collisions with other service port bindings on the host machine. Replace `9202` with your unique service port in the following files:
-  - `/config/config.toml`
-  - `/docker-compose.yml`
-  - `/Dockerfile`
-  - `/test/Dockerfile`
-5. Choose a unique service port for the PostgreSQL server. In the `/docker-compose.yml` file, replace the port mapping `25432:5432` with `{custom-postgres-port}:5432`.
-6. Choose a unique service port for the Redis server. In the `/docker-compose.yml` file, replace the port mapping `26379:6379` with `{custom-redis-port}:6379`. Alternatively, just remove the `redis` service and the `api.depends_on.redis` configuration.
+Run from the repository root. Viper reads [config/config.toml](../config/config.toml); nonempty environment overrides take precedence. Air rebuilds for Go changes, not TOML edits. To try live reload, change `defaultLimit` to `1` and request `/tasks` without a `limit`. Set `level` to `"debug"` to see the repository's selected limit.
 
-### App Name
-7. Choose a name for the app. This will be referred to as `{appname}` in the rest of this guide.
-8. Update the go module file and all import paths:
-  - Find all occurrences of `github.com/jasonsites/go-starter-kit` and replace with `github.com/{account}/{appname}`
-  - Delete `/go.sum`
-  - Run `go mod tidy && go mod vendor`
-9. Update the `/package.json` `name` field to `{appname}`.
-10. Update the `/justfile` `project` field to `{appname}`.
+| TOML | Environment | Behavior |
+| --- | --- | --- |
+| `logger.level` | `LOGGER_LEVEL` | Live: `debug`, `info`, `warn`, `error` |
+| `logger.format` | `LOGGER_FORMAT` | Live: `json` or `text` |
+| `logger.verbose` | `LOGGER_VERBOSE` | Live: include source locations |
+| `http.router.paging.defaultLimit` | `HTTP_DEFAULT_LIMIT` | Live: integer from 1 to 100 |
+| `http.addr` | `HTTP_ADDR` | Restart: defaults to `127.0.0.1:9202`; Compose sets `:9202` |
+| `databaseURL` | `DATABASE_URL` | Restart: required PostgreSQL URL; provide credentials through the environment |
 
-At this point, check that the app is still in a working state by rebuilding and rerunning the docker service containers:
+Invalid edits leave the last valid configuration active. Changing an environment variable requires starting a new process. In Compose, add overrides to the API service's `environment` and recreate it. Do not commit secrets.
+
+## Native commands
+
 ```sh
-$ docker compose down
-$ docker compose build --no-cache
-$ docker compose run --rm --service-ports api
+go mod verify
+go vet ./...
+go test -race ./...
+go build -o out/go-starter-kit ./cmd/httpserver
 ```
-:exclamation: Please familiarize yourself with the [Application Design & Architecture](architecture.md) before proceeding with [Code Changes](#code-changes) and [Migrations](#migrations).
 
-## Adding Resources
-The starter kit contains a single generic resource called `Resource`. You can use this type as a reference when creating the resources for the app, and then delete this generic code later.
+Without `TEST_DATABASE_URL` the PostgreSQL tests skip. Use `docker compose run --build --rm test` for the full suite, or supply a dedicated, disposable database named `starter_test`. Never use an application connection string for tests.
 
-### Code Changes
-By example, let's say we're adding a new resource called `TShirt`.
+To run natively, apply the SQL migrations to a **fresh** PostgreSQL database, export its `DATABASE_URL`, then run `go run ./cmd/httpserver`. For Compose development, `docker compose run --build --rm migrate` applies pending migrations. Add numbered `.up.sql` and `.down.sql` pairs in [database/migrations](../database/migrations) as the schema evolves.
 
-The following is a list of locations where code needs to be modified to add the new resource:
-- add `/internal/types/tshirt.go` containing the various type definitions
-- modify `/internal/types/domain.go` to add:
-  - `TShirt string` to the `DomainRegistry` struct
-  - `TShirt: "tshirt"` to the `DomainType` variable
-- add `/internal/repo/tshirt.go` repository code
-- add `/internal/domain/tshirt.go` service code
-- modify `/internal/domain/domain.go` to add:
-  - `TShirtService types.Service` to the `Services` struct
-- add `/internal/http/routes/tshirt.go` with `TShirtRouter` route definitions
-- modify `/internal/http/httpserver/router.go` to add:
-  - `TShirtController *controllers.Controller` to the `controllerRegistry` struct
-  - `TShirtController: ...` to the `controllerRegistry` in the `registerControllers` function
-  - `routes.TShirtRouter(app, c.TShirtController, ns)` to the `registerRoutes` method
-- modify `/internal/resolver/singletons.go` to add:
-  - a `RepositoryTShirt` method mirroring the `RepositoryResource` method
-  - an entry for `svcTShirt` in the `Domain` method
-- modify `/internal/resolver/resolver.go` to add:
-  - `RepoTShirt types.Repository` to the `Config` struct
-  - `repoTShirt types.Repository` to the `Resolver` struct
-  - `repoTShirt: c.RepoTShirt,` to the `Resolver` instantiation in the `NewResolver` function
-  - an entry for `r.RepositoryTShirt()` in the `Initialize` method
+## Make it yours
 
-:warning: It will likely take some time to get working code in all those locations. Once complete, the `Resource` code can be removed, and the app code developed from there.
-
-:exclamation: Please note that these patterns are just a beginning. Codebases with higher complexity require more than what is demonstrated here with a simple, generic use case.
-
-### Migrations
-The existing migrations work for the `Resource` type. It may be advantageous to simply add new migrations for the new resources, and then circle back with a clean `initial-schema` migration once the app is in a stable state.
-
-To create a new set of initial migrations:
-  - delete the existing set of `/database/migrations/*.sql` files
-  - use the commands described in the [Migrations](../README.md#migrations) section of the [README](../README.md).
-
-## Last Steps
-Run `git init` and go build cool stuff!
+1. Create a new repository from the starter. Replace `github.com/jasonsites/go-starter-kit` in `go.mod` and Go imports with your module path. Update the Compose name, binary paths, and log application name together.
+2. Adapt [internal/task](../internal/task) and its migration to your resource. Update the [HTTP tests](../internal/app/handler_test.go) alongside the contract.
+3. Wire the new resource in [internal/app](../internal/app). Keep third-party clients at the application boundary and inject only the operations a service needs.
+4. Run `go mod tidy`, repeat the native checks, and run the full suite before shipping.
