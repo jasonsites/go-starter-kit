@@ -13,7 +13,7 @@ import (
 
 type Logger struct {
 	Level   string `validate:"oneof=debug info warn error"`
-	Format  string `validate:"oneof=json text"`
+	Format  string `validate:"oneof=json text styled"`
 	Verbose bool
 }
 

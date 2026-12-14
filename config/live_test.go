@@ -79,7 +79,16 @@ http.router.paging.defaultLimit=1`)
 	if !strings.Contains(buf.String(), "msg=visible") || !strings.Contains(buf.String(), "source=") {
 		t.Fatal(buf.String())
 	}
-	for _, bad := range []string{`logger.level="invalid"`, `logger.level=`, `http.router.paging.defaultLimit=101`} {
+	save(`logger.format="styled"
+logger.verbose=true`)
+	expect("configuration reloaded")
+	buf.Reset()
+	log.Info("Styled")
+	if !strings.Contains(buf.String(), "\x1b[32mINFO:") || !strings.Contains(buf.String(), `"source": {`) || !strings.Contains(buf.String(), `"test": true`) {
+		t.Fatal(buf.String())
+	}
+	current = live.Current()
+	for _, bad := range []string{`logger.format="invalid"`, `logger.level="invalid"`, `logger.level=`, `http.router.paging.defaultLimit=101`} {
 		save(bad)
 		expect("Configuration rejected")
 		if live.Current() != current {
@@ -90,5 +99,10 @@ http.router.paging.defaultLimit=1`)
 	expect("configuration reloaded")
 	if live.Current().Logger.Level != "warn" {
 		t.Fatal("Did not recover after invalid change")
+	}
+	buf.Reset()
+	log.Warn("Restored")
+	if !strings.Contains(buf.String(), `"msg":"Restored"`) || strings.Contains(buf.String(), "\x1b") {
+		t.Fatal(buf.String())
 	}
 }

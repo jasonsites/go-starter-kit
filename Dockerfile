@@ -23,7 +23,8 @@ RUN CGO_ENABLED=0 go build -trimpath -o /go-starter-kit ./cmd/httpserver
 FROM alpine:3.25.0 AS prod
 WORKDIR /app
 COPY --from=build /go-starter-kit ./
-COPY config/config.toml ./config/config.toml
+# Use the application's JSON defaults unless a runtime config is mounted.
+RUN mkdir config && touch config/config.toml
 USER 65532:65532
 EXPOSE 9202
 ENTRYPOINT ["/app/go-starter-kit"]

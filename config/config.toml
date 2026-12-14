@@ -1,8 +1,8 @@
 # Changes to these settings apply without restarting the server.
 [logger]
-level = "info"
-format = "json"
-verbose = false
+level = "debug"
+format = "styled"
+verbose = true
 
 [http.router.paging]
 defaultLimit = 20
