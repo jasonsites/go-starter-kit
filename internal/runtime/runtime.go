@@ -23,7 +23,12 @@ func Run(ctx context.Context, path string) error {
 	if err != nil {
 		return err
 	}
-	slog.SetDefault(logger.New(os.Stdout, func() config.Logger { return live.Current().Logger }).With("app", "go-starter-kit"))
+	version := os.Getenv("APP_VERSION")
+	if version == "" {
+		version = "local"
+	}
+	log := logger.New(os.Stdout, func() config.Logger { return live.Current().Logger })
+	slog.SetDefault(log.With("app", "go-starter-kit", "version", version))
 	settings := live.Current()
 	db, err := pgxpool.New(ctx, settings.DatabaseURL)
 	if err != nil {

@@ -10,10 +10,17 @@ import (
 	"github.com/jasonsites/go-starter-kit/internal/requestctx"
 )
 
+const (
+	jsonFormat = iota
+	textFormat
+	styledFormat
+	formatCount
+)
+
 type handler struct {
 	settings func() config.Logger
-	// One encoder for each combination of format and source reporting.
-	encoders [4]slog.Handler
+	// Each format has a normal and a verbose encoder.
+	encoders [formatCount][2]slog.Handler
 }
 
 // The encoders have independent locks but share a destination.
@@ -31,13 +38,11 @@ func (o *output) Write(p []byte) (int, error) {
 func New(w io.Writer, settings func() config.Logger) *slog.Logger {
 	dst := &output{w: w}
 	h := handler{settings: settings}
-	for i := range h.encoders {
-		opts := &slog.HandlerOptions{AddSource: i&1 != 0}
-		if i < 2 {
-			h.encoders[i] = slog.NewJSONHandler(dst, opts)
-		} else {
-			h.encoders[i] = slog.NewTextHandler(dst, opts)
-		}
+	for i := range h.encoders[jsonFormat] {
+		opts := &slog.HandlerOptions{AddSource: i == 1}
+		h.encoders[jsonFormat][i] = slog.NewJSONHandler(dst, opts)
+		h.encoders[textFormat][i] = slog.NewTextHandler(dst, opts)
+		h.encoders[styledFormat][i] = newStyledHandler(dst, opts.AddSource)
 	}
 	return slog.New(h)
 }
@@ -69,26 +74,34 @@ func (h handler) Handle(ctx context.Context, r slog.Record) error {
 		r.AddAttrs(slog.String("user_id", id.UserID))
 	}
 	cfg := h.settings()
-	i := 0
-	if cfg.Format == "text" {
-		i += 2
+	format := jsonFormat
+	switch cfg.Format {
+	case "text":
+		format = textFormat
+	case "styled":
+		format = styledFormat
 	}
+	verbose := 0
 	if cfg.Verbose {
-		i++
+		verbose = 1
 	}
-	return h.encoders[i].Handle(ctx, r)
+	return h.encoders[format][verbose].Handle(ctx, r)
 }
 
 func (h handler) WithAttrs(attrs []slog.Attr) slog.Handler {
-	for i, enc := range h.encoders {
-		h.encoders[i] = enc.WithAttrs(append([]slog.Attr(nil), attrs...))
+	for i, pair := range h.encoders {
+		for j, enc := range pair {
+			h.encoders[i][j] = enc.WithAttrs(append([]slog.Attr(nil), attrs...))
+		}
 	}
 	return h
 }
 
 func (h handler) WithGroup(name string) slog.Handler {
-	for i, enc := range h.encoders {
-		h.encoders[i] = enc.WithGroup(name)
+	for i, pair := range h.encoders {
+		for j, enc := range pair {
+			h.encoders[i][j] = enc.WithGroup(name)
+		}
 	}
 	return h
 }
