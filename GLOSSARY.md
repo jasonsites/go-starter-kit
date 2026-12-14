@@ -8,6 +8,14 @@
 
 **Repository** — The layer responsible for storing and retrieving application data.
 
+**Feature module** — The owner of a business capability, including its HTTP operations and data access rules.
+
+**Accessor** — A set of operations a **feature module** explicitly shares with other modules. The caller owns the transaction when several operations must succeed or fail together.
+
+**Project** — A named collection of **tasks**. A project can start empty or be created together with its initial tasks.
+
+**Task** — A unit of work with a title and completion state. A task can stand alone or belong to one **project**.
+
 **Request context** — Information scoped to one request, including its trace identifier and, when known, tenant and user identifiers. It follows the request through the **controller**, **service**, and **repository**.
 
 **Full-request integration test** — A test that exercises an HTTP request through the application layers and verifies the response. An external service can be replaced with a test double without bypassing those layers.
