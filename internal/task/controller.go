@@ -128,6 +128,11 @@ func (c *Controller) delete(w http.ResponseWriter, r *http.Request) {
 }
 
 func (c *Controller) list(w http.ResponseWriter, r *http.Request) {
-	items, err := c.service.List(r.Context(), ListOptions{Limit: c.defaultLimit()})
+	opts, err := parseList(r.URL.RawQuery, c.defaultLimit())
+	if err != nil {
+		write(w, http.StatusBadRequest, problem{Error: err.Error()})
+		return
+	}
+	items, err := c.service.List(r.Context(), opts)
 	respond(w, r, http.StatusOK, items, err)
 }

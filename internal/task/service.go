@@ -3,9 +3,11 @@ package task
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"strings"
 	"time"
 
+	"github.com/go-playground/validator/v10"
 	"github.com/google/uuid"
 )
 
@@ -18,15 +20,17 @@ type Task struct {
 }
 
 type Input struct {
-	Title     string `json:"title"`
+	Title     string `json:"title" validate:"required,max=200"`
 	Completed bool   `json:"completed"`
 }
 
 type ListOptions struct {
 	Limit, Offset int
+	Sort          []SortField
 }
 
 var (
+	validate    = validator.New()
 	ErrNotFound = errors.New("task not found")
 	ErrTitle    = errors.New("title must contain 1 to 200 characters")
 )
@@ -48,22 +52,29 @@ func NewService(repo Repository, newID func() (uuid.UUID, error)) *Service {
 	return &Service{repo: repo, newID: newID}
 }
 
-func (s *Service) Create(ctx context.Context, in Input) (Task, error) {
+func (in *Input) normalize() error {
 	in.Title = strings.TrimSpace(in.Title)
-	if in.Title == "" || len([]rune(in.Title)) > 200 {
-		return Task{}, ErrTitle
+	if validate.Struct(in) != nil || strings.ContainsRune(in.Title, 0) {
+		return ErrTitle
+	}
+	return nil
+}
+
+func (s *Service) Create(ctx context.Context, in Input) (Task, error) {
+	if err := in.normalize(); err != nil {
+		return Task{}, err
 	}
 	id, err := s.newID()
 	if err != nil {
 		return Task{}, err
 	}
+	slog.DebugContext(ctx, "creating task", "task_id", id)
 	return s.repo.Create(ctx, id, in)
 }
 
 func (s *Service) Update(ctx context.Context, id uuid.UUID, in Input) (Task, error) {
-	in.Title = strings.TrimSpace(in.Title)
-	if in.Title == "" || len([]rune(in.Title)) > 200 {
-		return Task{}, ErrTitle
+	if err := in.normalize(); err != nil {
+		return Task{}, err
 	}
 	return s.repo.Update(ctx, id, in)
 }
