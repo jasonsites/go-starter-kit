@@ -5,7 +5,7 @@ import (
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
-	"github.com/jasonsites/gosk/internal/http/jsonapi"
+	"github.com/jasonsites/go-starter-kit/internal/http/jsonapi"
 )
 
 // ExampleController

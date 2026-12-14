@@ -4,7 +4,7 @@ import (
 	"net/http"
 
 	"github.com/google/uuid"
-	"github.com/jasonsites/gosk/internal/http/trace"
+	"github.com/jasonsites/go-starter-kit/internal/http/trace"
 )
 
 // CorrelationConfig

@@ -3,7 +3,7 @@ package testutils
 import (
 	"context"
 
-	"github.com/jasonsites/gosk/internal/resolver"
+	"github.com/jasonsites/go-starter-kit/internal/resolver"
 )
 
 // InitializeResolver creates a new Resolver from the given config and returns a reference to the configured Resolver

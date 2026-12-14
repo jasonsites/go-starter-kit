@@ -6,12 +6,12 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
-	"github.com/jasonsites/gosk/internal/app"
-	cerror "github.com/jasonsites/gosk/internal/cerror"
-	"github.com/jasonsites/gosk/internal/http/jsonapi"
-	"github.com/jasonsites/gosk/internal/http/jsonio"
-	"github.com/jasonsites/gosk/internal/http/trace"
-	"github.com/jasonsites/gosk/internal/logger"
+	"github.com/jasonsites/go-starter-kit/internal/app"
+	cerror "github.com/jasonsites/go-starter-kit/internal/cerror"
+	"github.com/jasonsites/go-starter-kit/internal/http/jsonapi"
+	"github.com/jasonsites/go-starter-kit/internal/http/jsonio"
+	"github.com/jasonsites/go-starter-kit/internal/http/trace"
+	"github.com/jasonsites/go-starter-kit/internal/logger"
 )
 
 // ExampleService

@@ -4,8 +4,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/jasonsites/gosk/internal/http/jsonapi"
-	query "github.com/jasonsites/gosk/internal/modules/common/models/query"
+	"github.com/jasonsites/go-starter-kit/internal/http/jsonapi"
+	query "github.com/jasonsites/go-starter-kit/internal/modules/common/models/query"
 )
 
 // ModelContainer contains one or more ExampleModel(s) and related metadata

@@ -5,9 +5,9 @@ import (
 	"fmt"
 
 	"github.com/google/uuid"
-	"github.com/jasonsites/gosk/internal/app"
-	"github.com/jasonsites/gosk/internal/http/trace"
-	"github.com/jasonsites/gosk/internal/logger"
+	"github.com/jasonsites/go-starter-kit/internal/app"
+	"github.com/jasonsites/go-starter-kit/internal/http/trace"
+	"github.com/jasonsites/go-starter-kit/internal/logger"
 )
 
 // ExampleRepository defines the interface for a repository managing the Example domain/entity model

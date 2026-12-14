@@ -6,8 +6,8 @@ import (
 	"strconv"
 
 	"github.com/go-chi/chi/v5"
-	app "github.com/jasonsites/gosk/internal/app"
-	"github.com/jasonsites/gosk/internal/logger"
+	app "github.com/jasonsites/go-starter-kit/internal/app"
+	"github.com/jasonsites/go-starter-kit/internal/logger"
 )
 
 // ServerConfig defines the input to NewServer

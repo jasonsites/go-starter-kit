@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/jasonsites/gosk/internal/logger"
-	query "github.com/jasonsites/gosk/internal/modules/common/models/query"
-	"github.com/jasonsites/gosk/internal/modules/example"
+	"github.com/jasonsites/go-starter-kit/internal/logger"
+	query "github.com/jasonsites/go-starter-kit/internal/modules/common/models/query"
+	"github.com/jasonsites/go-starter-kit/internal/modules/example"
 )
 
 // ExampleController provides a singleton example.exampleController instance

@@ -11,7 +11,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/jasonsites/gosk/internal/app"
+	"github.com/jasonsites/go-starter-kit/internal/app"
 )
 
 const (

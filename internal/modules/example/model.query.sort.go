@@ -3,7 +3,7 @@ package example
 import (
 	"fmt"
 
-	q "github.com/jasonsites/gosk/internal/modules/common/models/query"
+	q "github.com/jasonsites/go-starter-kit/internal/modules/common/models/query"
 )
 
 // ExampleSortMetadata defines the Example sorting-related response metadata

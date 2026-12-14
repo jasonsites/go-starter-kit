@@ -1,4 +1,4 @@
-module github.com/jasonsites/gosk
+module github.com/jasonsites/go-starter-kit
 
 go 1.24
 

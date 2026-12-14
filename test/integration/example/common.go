@@ -7,9 +7,9 @@ import (
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/jasonsites/gosk/internal/modules/example"
-	"github.com/jasonsites/gosk/internal/resolver"
-	utils "github.com/jasonsites/gosk/test/testutils"
+	"github.com/jasonsites/go-starter-kit/internal/modules/example"
+	"github.com/jasonsites/go-starter-kit/internal/resolver"
+	utils "github.com/jasonsites/go-starter-kit/test/testutils"
 )
 
 type Suite struct {

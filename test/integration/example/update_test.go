@@ -6,9 +6,9 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/jasonsites/gosk/internal/modules/example"
-	fx "github.com/jasonsites/gosk/test/fixtures"
-	utils "github.com/jasonsites/gosk/test/testutils"
+	"github.com/jasonsites/go-starter-kit/internal/modules/example"
+	fx "github.com/jasonsites/go-starter-kit/test/fixtures"
+	utils "github.com/jasonsites/go-starter-kit/test/testutils"
 )
 
 type UpdateSetup struct {

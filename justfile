@@ -1,7 +1,7 @@
 set shell := ["bash", "-uc"]
 
 # Defaults ========================================================================================
-project := 'domain'
+project := 'go-starter-kit'
 
 # Commands ========================================================================================
 # show this help
@@ -37,7 +37,7 @@ serve-dev +protocol='http':
 
 # run {http}server in dev mode with file monitor
 serve +protocol='http':
-  air --tmp_dir="out/tmp" --build.cmd="go build -mod readonly -o out/tmp/domain ./cmd/{{protocol}}server" --build.bin="out/tmp/domain"
+  air --tmp_dir="out/tmp" --build.cmd="go build -mod readonly -o out/tmp/go-starter-kit ./cmd/{{protocol}}server" --build.bin="out/tmp/go-starter-kit"
 
 # Test ============================================================================================
 # run tests with {{pattern}} arguments

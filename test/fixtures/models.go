@@ -2,7 +2,7 @@ package fixtures
 
 import (
 	fake "github.com/brianvoe/gofakeit/v6"
-	"github.com/jasonsites/gosk/internal/modules/example"
+	"github.com/jasonsites/go-starter-kit/internal/modules/example"
 )
 
 func ExampleModel(input *example.ExampleDTORequest) *example.ExampleDTORequest {

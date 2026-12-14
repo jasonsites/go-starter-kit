@@ -9,10 +9,10 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/cors"
 	"github.com/goddtriffin/helmet"
-	mw "github.com/jasonsites/gosk/internal/http/middleware"
-	"github.com/jasonsites/gosk/internal/logger"
-	"github.com/jasonsites/gosk/internal/modules/example"
-	"github.com/jasonsites/gosk/internal/modules/health"
+	mw "github.com/jasonsites/go-starter-kit/internal/http/middleware"
+	"github.com/jasonsites/go-starter-kit/internal/logger"
+	"github.com/jasonsites/go-starter-kit/internal/modules/example"
+	"github.com/jasonsites/go-starter-kit/internal/modules/health"
 )
 
 type ControllerRegistry struct {

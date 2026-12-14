@@ -6,8 +6,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	fx "github.com/jasonsites/gosk/test/fixtures"
-	utils "github.com/jasonsites/gosk/test/testutils"
+	fx "github.com/jasonsites/go-starter-kit/test/fixtures"
+	utils "github.com/jasonsites/go-starter-kit/test/testutils"
 )
 
 type DetailSetup struct {

@@ -5,7 +5,7 @@ import (
 	"log/slog"
 
 	"github.com/fsnotify/fsnotify"
-	"github.com/jasonsites/gosk/internal/app"
+	"github.com/jasonsites/go-starter-kit/internal/app"
 	"github.com/spf13/viper"
 )
 
@@ -82,7 +82,7 @@ func LoadConfiguration() (*Configuration, error) {
 
 	// default values
 	viper.SetDefault("app.metadata.environment", "production")
-	viper.SetDefault("app.metadata.name", "gosk")
+	viper.SetDefault("app.metadata.name", "go-starter-kit")
 	viper.SetDefault("app.metadata.version", "local")
 	viper.SetDefault("external.example.baseURL", "http://www.example.com")
 	viper.SetDefault("external.example.timeout", 25000)

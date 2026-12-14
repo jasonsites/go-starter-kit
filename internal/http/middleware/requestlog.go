@@ -7,10 +7,10 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/jasonsites/gosk/internal/app"
-	"github.com/jasonsites/gosk/internal/http/jsonio"
-	"github.com/jasonsites/gosk/internal/http/trace"
-	cl "github.com/jasonsites/gosk/internal/logger"
+	"github.com/jasonsites/go-starter-kit/internal/app"
+	"github.com/jasonsites/go-starter-kit/internal/http/jsonio"
+	"github.com/jasonsites/go-starter-kit/internal/http/trace"
+	cl "github.com/jasonsites/go-starter-kit/internal/logger"
 )
 
 // RequestLogData defines the data captured for request logging

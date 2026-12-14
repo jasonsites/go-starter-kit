@@ -3,7 +3,7 @@ package logger
 import (
 	"log/slog"
 
-	"github.com/jasonsites/gosk/internal/http/trace"
+	"github.com/jasonsites/go-starter-kit/internal/http/trace"
 )
 
 const (

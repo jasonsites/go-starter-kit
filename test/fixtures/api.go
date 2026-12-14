@@ -4,8 +4,8 @@ import (
 	"bytes"
 	"encoding/json"
 
-	"github.com/jasonsites/gosk/internal/http/jsonapi"
-	"github.com/jasonsites/gosk/internal/modules/example"
+	"github.com/jasonsites/go-starter-kit/internal/http/jsonapi"
+	"github.com/jasonsites/go-starter-kit/internal/modules/example"
 )
 
 func ComposeJSONBody(body jsonapi.RequestBody) *bytes.Buffer {

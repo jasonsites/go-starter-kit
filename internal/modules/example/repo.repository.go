@@ -9,11 +9,11 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/jasonsites/gosk/internal/app"
-	cerror "github.com/jasonsites/gosk/internal/cerror"
-	"github.com/jasonsites/gosk/internal/http/trace"
-	"github.com/jasonsites/gosk/internal/logger"
-	repo "github.com/jasonsites/gosk/internal/modules/common/repository"
+	"github.com/jasonsites/go-starter-kit/internal/app"
+	cerror "github.com/jasonsites/go-starter-kit/internal/cerror"
+	"github.com/jasonsites/go-starter-kit/internal/http/trace"
+	"github.com/jasonsites/go-starter-kit/internal/logger"
+	repo "github.com/jasonsites/go-starter-kit/internal/modules/common/repository"
 )
 
 // ExampleRepoConfig defines the input to NewExampleRepository

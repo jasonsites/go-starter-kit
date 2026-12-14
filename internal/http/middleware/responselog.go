@@ -10,9 +10,9 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5/middleware"
-	"github.com/jasonsites/gosk/internal/app"
-	"github.com/jasonsites/gosk/internal/http/trace"
-	cl "github.com/jasonsites/gosk/internal/logger"
+	"github.com/jasonsites/go-starter-kit/internal/app"
+	"github.com/jasonsites/go-starter-kit/internal/http/trace"
+	cl "github.com/jasonsites/go-starter-kit/internal/logger"
 )
 
 // ResponseLogData defines the data captured for response logging
