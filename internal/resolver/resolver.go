@@ -1,78 +1,42 @@
 package resolver
 
 import (
-	"context"
-	"fmt"
-	"log/slog"
-
-	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/jasonsites/go-starter-kit/config"
-	app "github.com/jasonsites/go-starter-kit/internal/app"
-	"github.com/jasonsites/go-starter-kit/internal/http/httpserver"
-	"github.com/jasonsites/go-starter-kit/internal/modules/example"
+	"github.com/google/uuid"
+	"github.com/jasonsites/go-starter-kit/internal/task"
 )
 
-type ResolverEntry string
-
-const (
-	Unset ResolverEntry = ""
-	HTTP  ResolverEntry = "http"
-	gRPC  ResolverEntry = "grpc"
-)
-
-// Config defines the input to NewResolver
+// Config permits substituting components when constructing an application.
 type Config struct {
-	Config            *config.Configuration
-	ExampleController example.ExampleController
-	ExampleRepo       example.ExampleRepository
-	ExampleService    example.ExampleService
-	HTTPServer        *httpserver.Server
-	Log               *slog.Logger
-	Metadata          *app.Metadata
-	PostgreSQLClient  *pgxpool.Pool
+	DB           task.DB
+	NewID        func() (uuid.UUID, error)
+	DefaultLimit func() int
+	Repository   task.Repository
+	Service      task.Operations
+	Controller   *task.Controller
 }
 
-// Resolver provides a configurable app component graph
-type Resolver struct {
-	appContext          context.Context
-	config              *config.Configuration
-	exampleController   example.ExampleController
-	exampleQueryHandler *example.ExampleQueryHandler
-	exampleRepo         example.ExampleRepository
-	exampleService      example.ExampleService
-	httpServer          *httpserver.Server
-	log                 *slog.Logger
-	metadata            *app.Metadata
-	postgreSQLClient    *pgxpool.Pool
+// Resolver builds and caches components during single-threaded startup.
+type Resolver struct{ config Config }
+
+func NewResolver(c Config) *Resolver { return &Resolver{config: c} }
+
+func (r *Resolver) TaskRepository() task.Repository {
+	if r.config.Repository == nil {
+		r.config.Repository = task.NewRepository(r.config.DB)
+	}
+	return r.config.Repository
 }
 
-// NewResolver returns a new Resolver instance
-func NewResolver(ctx context.Context, c *Config) *Resolver {
-	if c == nil {
-		c = &Config{}
+func (r *Resolver) TaskService() task.Operations {
+	if r.config.Service == nil {
+		r.config.Service = task.NewService(r.TaskRepository(), r.config.NewID)
 	}
-
-	r := &Resolver{
-		appContext:        ctx,
-		config:            c.Config,
-		exampleController: c.ExampleController,
-		exampleRepo:       c.ExampleRepo,
-		exampleService:    c.ExampleService,
-		httpServer:        c.HTTPServer,
-		log:               c.Log,
-		metadata:          c.Metadata,
-		postgreSQLClient:  c.PostgreSQLClient,
-	}
-
-	return r
+	return r.config.Service
 }
 
-// Load resolves app components starting from the given entry node of the component graph
-func (r *Resolver) Load(entry ResolverEntry) {
-	switch entry {
-	case "http":
-		r.HTTPServer()
-	default:
-		panic(fmt.Errorf("invalid resolver load entry point '%s'", entry))
+func (r *Resolver) TaskController() *task.Controller {
+	if r.config.Controller == nil {
+		r.config.Controller = task.NewController(r.TaskService(), r.config.DefaultLimit)
 	}
+	return r.config.Controller
 }
