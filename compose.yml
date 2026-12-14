@@ -1,51 +1,69 @@
-networks:
-  local-dev:
-    name: local-dev-1
-    driver: bridge
-
+name: go-starter-kit
 services:
+  postgres:
+    image: postgres:19.0-alpine3.25
+    environment:
+      POSTGRES_DB: starter
+      POSTGRES_PASSWORD: postgres
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "postgres", "-d", "starter"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - pg19:/var/lib/postgresql
+
+  migrate:
+    build:
+      context: .
+      target: migrate
+    command: ["-database", "postgres://postgres:postgres@postgres/starter?sslmode=disable", "up"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   api:
     build:
       context: .
       target: dev
-    command: just serve
-    depends_on:
-      postgres:
-        condition: service_healthy
-    networks:
-      - local-dev
-    ports:
-      - 9202:9202
-    volumes:
-      - ./cmd:/app/cmd
-      - ./config:/app/config
-      - ./database:/app/database
-      - ./internal:/app/internal
-      - ./test:/app/test
-      - ./justfile:/app/justfile
-
-  postgres:
-    image: postgres:17
-    deploy:
-      restart_policy:
-        condition: on-failure
     environment:
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_USER: postgres
-      PGDATA: /var/lib/postgresql/data/pgdata
-      POSTGRES_MULTIPLE_DATABASES: svcdb,testdb
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 2s
-      timeout: 20s
-      retries: 10
-    networks:
-      - local-dev
+      DATABASE_URL: postgres://postgres:postgres@postgres/starter?sslmode=disable
+      HTTP_ADDR: :9202
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     ports:
-      - 25432:5432
+      - "127.0.0.1:${API_PORT:-9202}:9202"
     volumes:
-      - ./database/scripts:/docker-entrypoint-initdb.d/
-      - postgres-data:/var/lib/postgresql/data
+      - ./cmd:/app/cmd:ro
+      - ./config:/app/config:ro
+      - ./internal:/app/internal:ro
+
+  postgres-test:
+    profiles: [test]
+    image: postgres:19.0-alpine3.25
+    environment:
+      POSTGRES_DB: starter_test
+      POSTGRES_PASSWORD: postgres
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "postgres", "-d", "starter_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  test:
+    profiles: [test]
+    build:
+      context: .
+      target: dev
+    depends_on:
+      postgres-test:
+        condition: service_healthy
+    environment:
+      TEST_DATABASE_URL: postgres://postgres:postgres@postgres-test/starter_test?sslmode=disable
+    command: ["gotestsum", "--", "-race", "-count=1", "./..."]
 
 volumes:
-  postgres-data:
+  pg19:

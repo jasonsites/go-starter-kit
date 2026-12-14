@@ -1,68 +1,28 @@
-set shell := ["bash", "-uc"]
+# Optional host shortcuts for Docker Compose and Go.
+default:
+    just --list
 
-# Defaults ========================================================================================
-project := 'go-starter-kit'
+serve:
+    docker compose up --build api
 
-# Commands ========================================================================================
-# show this help
-help:
-  just --list
+down:
+    docker compose --profile test down
 
-# remove build related files
-clean:
-  rm -rf out
-  rm -f test/coverage
-
-# Migrations ======================================================================================
-# migrate down
-migrate-down db +step='-all':
-  migrate -path ./database/migrations -database postgres://postgres:postgres@postgres:5432/{{db}}?sslmode=disable down {{step}}
-
-# migrate up
-migrate-up db *step:
-  migrate -path ./database/migrations -database postgres://postgres:postgres@postgres:5432/{{db}}?sslmode=disable up {{step}}
-
-# migrate up -all (alias)
 migrate:
-  just migrate-up svcdb
+    docker compose run --build --rm migrate
 
-# create migration with {{name}}
-migrate-create name:
-	migrate create -ext sql -dir ./database/migrations -format unix {{name}}
+test:
+    docker compose run --build --rm test
 
-# Run =============================================================================================
-# run {http}server in dev mode
-serve-dev +protocol='http':
-  go run ./cmd/{{protocol}}server/main.go
+check:
+    go mod verify
+    go vet ./...
+    go test -race ./...
 
-# run {http}server in dev mode with file monitor
-serve +protocol='http':
-  air --tmp_dir="out/tmp" --build.cmd="go build -mod readonly -o out/tmp/go-starter-kit ./cmd/{{protocol}}server" --build.bin="out/tmp/go-starter-kit"
-
-# Test ============================================================================================
-# run tests with {{pattern}} arguments
-test +pattern='--format testname -- ./...':
-  gotestsum {{pattern}}
-
-# run integration tests (overridable with {{scope}} arguments)
-test-int +scope='':
-  just migrate-up testdb
-  CGO_ENABLED=1 POSTGRES_DB=testdb just test --format testname -- -race ./test/integration/... {{scope}}
-
-# run unit tests (overridable with {{scope}} arguments)
-test-unit +scope='':
-  CGO_ENABLED=1 just test --format testname -- -race ./internal/... {{scope}}
-
-# run unit/inegration tests and generate coverage report
 cover:
-  just migrate-up testdb
-  CGO_ENABLED=1 POSTGRES_DB=testdb just test \
-    --format testname \
-    --jsonfile /app/test/coverage/json.log \
-    --junitfile /app/test/coverage/junit.xml \
-    -- -coverprofile=profile.cov -outputdir=test/coverage ./...
-  just covreport
+    mkdir -p out
+    docker compose run --build --rm -v "$PWD/out:/reports" test go test -race -coverpkg=./internal/... -coverprofile=/reports/coverage.out ./...
+    go tool cover -html=out/coverage.out -o out/coverage.html
 
-# html coverage report
-covreport:
-  go tool cover -html=test/coverage/profile.cov -o test/coverage/report.html
+build:
+    go build -o out/go-starter-kit ./cmd/httpserver

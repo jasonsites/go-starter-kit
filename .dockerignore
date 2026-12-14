@@ -3,6 +3,9 @@
 .dockerignore
 .git
 .gitignore
+.artifacts
+out
+.env*
 coverage
 documentation
 vendor
