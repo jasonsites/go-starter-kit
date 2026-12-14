@@ -4,7 +4,9 @@ package requestctx
 import "context"
 
 type Identity struct {
-	TraceID, TenantID, UserID string
+	TenantID,
+	TraceID,
+	UserID string
 }
 
 type key struct{}
