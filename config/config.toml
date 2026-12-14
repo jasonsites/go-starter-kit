@@ -1,8 +1,8 @@
-# configuration file
-# config defined here can be used to update runtime configuration without the need for app restart
-# NOTE: for a given config key, if a bound environment variable exists, changes here will have no effect on its value
-
+# Changes to these settings apply without restarting the server.
 [logger]
-format = "styled"
 level = "info"
-verbose = true
+format = "json"
+verbose = false
+
+[http.router.paging]
+defaultLimit = 20
